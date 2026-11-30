@@ -1534,5 +1534,36 @@
         "request_cancelled": "Your request about “{{project}}” was closed because the project is no longer available."
       }
     }
+  },
+  "profile": {
+    "metaTitle": "My profile · ABR",
+    "title": "My profile",
+    "studentIntro": "Keep your details up to date. Organizations see your name, university, studies and skills on your published projects. Your phone and LinkedIn are shown only to people you connect with, and only if you choose to share them.",
+    "adminIntro": "Your account details.",
+    "signedInAs": "Signed in as",
+    "linksTitle": "Links and contact sharing",
+    "shareLinkedin": "Share my LinkedIn with organizations I connect with",
+    "sharingNote": "Your contact email is always shared when you accept a connection. Your phone and LinkedIn are shared only if you tick the boxes.",
+    "save": "Save changes",
+    "saved": "Your profile was saved.",
+    "savedInline": "Saved",
+    "unsaved": {
+      "title": "Leave without saving?",
+      "body": "Your changes to your profile haven't been saved.",
+      "stay": "Stay on this page",
+      "leave": "Leave without saving"
+    },
+    "password": {
+      "title": "Change password",
+      "intro": "Enter your current password, then choose a new one.",
+      "current": "Current password",
+      "new": "New password",
+      "confirm": "Confirm new password",
+      "submit": "Change password",
+      "saving": "Changing…",
+      "done": "Your password was changed.",
+      "wrongCurrent": "Your current password is incorrect.",
+      "signInAgain": "Your session has expired. Sign in again, then change your password."
+    }
   }
 }

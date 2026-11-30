@@ -190,7 +190,7 @@ describe.each(['en', 'ar'] as const)('app shell (%s)', (language) => {
     act(() => {
       void router.navigate('/app/profile');
     });
-    await screen.findByRole('heading', { level: 1, name: t.comingNext.profile });
+    await screen.findByRole('heading', { level: 1, name: t.profile.title });
     expect(within(nav).getByRole('link', { name: t.shell.dashboard })).not.toHaveAttribute(
       'aria-current',
     );
@@ -224,14 +224,14 @@ describe.each(['en', 'ar'] as const)('app shell (%s)', (language) => {
     expect(trigger).toHaveFocus();
   });
 
-  it('"My profile" opens the profile placeholder', async () => {
+  it('"My profile" opens the profile page', async () => {
     const user = userEvent.setup();
     const router = await load();
     await screen.findByRole('heading', { level: 1, name: welcome(t, 'Sara') });
     await user.click(screen.getByRole('button', { name: t.shell.accountMenu }));
     await user.click(await screen.findByRole('menuitem', { name: t.shell.myProfile }));
     expect(
-      await screen.findByRole('heading', { level: 1, name: t.comingNext.profile }),
+      await screen.findByRole('heading', { level: 1, name: t.profile.title }),
     ).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/app/profile');
   });
@@ -546,12 +546,11 @@ describe.each(['en', 'ar'] as const)('other roles on /app (%s)', (language) => {
 });
 
 describe('placeholders and guards', () => {
-  it('/app/profile shows its coming-next page with a way back', async () => {
+  it('/app/profile shows the profile page with a way back', async () => {
     await load('/app/profile');
     expect(
-      await screen.findByRole('heading', { level: 1, name: en.comingNext.profile }),
+      await screen.findByRole('heading', { level: 1, name: en.profile.title }),
     ).toBeInTheDocument();
-    expect(screen.getByText(en.comingNext.body)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: en.comingNext.backToDashboard })).toHaveAttribute(
       'href',
       '/app',

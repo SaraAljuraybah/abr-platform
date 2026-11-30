@@ -10,7 +10,7 @@ import {
   normalizeSaudiMobile,
   type OnboardingStep,
 } from './options';
-import { type OnboardingValues } from './schemas';
+import { type OnboardingValues, type StudentProfileValues } from './schemas';
 
 export interface OnboardingData {
   /** Steps already completed (profiles.onboarding_step, 0–4). */
@@ -207,6 +207,57 @@ export function useSaveStep(userId: string) {
           old ? { ...old, onboarded: true } : old,
         );
       }
+    },
+  });
+}
+
+/**
+ * /app/profile for students: saves every field in one go (contact through update_my_contact,
+ * then student_profiles, then profiles). Onboarding progress is never touched. Each update must
+ * touch exactly one row; RLS turning it into a no-op counts as a failure.
+ */
+export function useSaveStudentProfile(userId: string) {
+  const queryClient = useQueryClient();
+  return useMutation<null, SaveFailure, StudentProfileValues>({
+    mutationFn: async (values) => {
+      try {
+        const phone = normalizeSaudiMobile(values.phone);
+        if (!phone) throw new Error('phone not validated');
+        const linkedin = values.linkedinUrl.trim();
+        const contact = await supabase.rpc('update_my_contact', {
+          p_phone: phone,
+          p_linkedin_url: linkedin,
+          p_share_phone: values.sharePhone,
+          p_share_linkedin: linkedin !== '' && values.shareLinkedin,
+        });
+        if (contact.error) throw contact.error;
+
+        const studies = stepColumns('studies', values).student;
+        const skills = stepColumns('skills', values).student;
+        const links = stepColumns('links', values).student;
+        const student = await supabase
+          .from('student_profiles')
+          .update({ ...studies, ...skills, ...links })
+          .eq('user_id', userId)
+          .select('user_id');
+        if (student.error) throw student.error;
+        if (student.data.length !== 1) throw new Error('student profile not updated');
+
+        const profile = await supabase
+          .from('profiles')
+          .update(stepColumns('about', values).profiles ?? {})
+          .eq('id', userId)
+          .select('id');
+        if (profile.error) throw profile.error;
+        if (profile.data.length !== 1) throw new Error('profile not updated');
+        return null;
+      } catch (error) {
+        throw toSaveFailure(error);
+      }
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: onboardingKey(userId) });
+      void queryClient.invalidateQueries({ queryKey: ownProfileKey(userId) });
     },
   });
 }

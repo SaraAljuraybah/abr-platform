@@ -11,6 +11,7 @@ import {
   ONBOARDING_LIMITS,
   type OnboardingStep,
 } from './options';
+import { LINKEDIN_PATTERN, withHttps } from './partner';
 
 /**
  * One form state for all four steps, so Back never loses anything. Selects hold '' until chosen.
@@ -45,27 +46,30 @@ const about = z.object({
   bio: z.string().trim().max(L.bio.max),
 });
 
-const studies = z
-  .object({
-    major: z.enum(FIELD_OF_STUDY),
-    majorOther: z.string(),
-    academicLevel: z.enum(ACADEMIC_LEVELS),
-    graduationYear: z.enum(GRADUATION_YEARS),
-  })
-  .superRefine((values, ctx) => {
-    if (values.major !== OTHER) return;
-    const length = values.majorOther.trim().length;
-    const { min, max } = L.majorOther;
-    const message =
-      length === 0
-        ? 'validation.required'
-        : length < min
-          ? `validation.tooShort:${String(min)}`
-          : length > max
-            ? `validation.tooLong:${String(max)}`
-            : null;
-    if (message) ctx.addIssue({ code: 'custom', path: ['majorOther'], message });
-  });
+const studiesShape = z.object({
+  major: z.enum(FIELD_OF_STUDY),
+  majorOther: z.string(),
+  academicLevel: z.enum(ACADEMIC_LEVELS),
+  graduationYear: z.enum(GRADUATION_YEARS),
+});
+
+/** "Other" needs its own text, within the column's limits. */
+function checkMajorOther(values: { major: string; majorOther: string }, ctx: z.RefinementCtx) {
+  if (values.major !== OTHER) return;
+  const length = values.majorOther.trim().length;
+  const { min, max } = L.majorOther;
+  const message =
+    length === 0
+      ? 'validation.required'
+      : length < min
+        ? `validation.tooShort:${String(min)}`
+        : length > max
+          ? `validation.tooLong:${String(max)}`
+          : null;
+  if (message) ctx.addIssue({ code: 'custom', path: ['majorOther'], message });
+}
+
+const studies = studiesShape.superRefine(checkMajorOther);
 
 const skills = z.object({
   skills: z.array(z.string().trim().min(1).max(L.skills.chipMax)).max(L.skills.max),
@@ -80,6 +84,30 @@ const links = z.object({
       message: 'validation.githubUrl',
     }),
 });
+
+/**
+ * /app/profile for students: every onboarding field at once, plus LinkedIn and whether to share it
+ * (the contact fields a connection may reveal, Plan D-16).
+ */
+export interface StudentProfileValues extends OnboardingValues {
+  linkedinUrl: string;
+  shareLinkedin: boolean;
+}
+
+export const studentProfileSchema = about
+  .extend(studiesShape.shape)
+  .extend(skills.shape)
+  .extend(links.shape)
+  .extend({
+    linkedinUrl: z
+      .string()
+      .transform(withHttps)
+      .refine((value) => value === '' || LINKEDIN_PATTERN.test(value), {
+        message: 'validation.linkedinUrl',
+      }),
+    shareLinkedin: z.boolean(),
+  })
+  .superRefine(checkMajorOther);
 
 export const stepSchemas = { about, studies, skills, links } satisfies Record<
   OnboardingStep,

@@ -262,7 +262,9 @@ describe.each<Language>(['en', 'ar'])('organization and mentor onboarding (%s)',
     };
     const user = userEvent.setup();
     const router = await load('/app/profile');
-    expect(await screen.findByRole('heading', { level: 1, name: p.editTitle })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: t.profile.title }),
+    ).toBeInTheDocument();
     await user.click(await screen.findByRole('button', { name: p.save }, SLOW));
     await waitFor(() => {
       expect(router.state.location.pathname).toBe('/app');

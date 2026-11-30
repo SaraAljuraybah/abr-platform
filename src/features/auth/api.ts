@@ -329,3 +329,28 @@ export function useSignOut() {
     queryClient.clear();
   }, [queryClient]);
 }
+
+/**
+ * Changes the signed-in user's password from /app/profile. The current password is checked
+ * first by signing in again with it, so an unattended open session cannot change the password
+ * on its own. The user stays signed in on this device.
+ */
+export function useChangePassword() {
+  return useMutation<null, AuthFailure, { email: string; current: string; next: string }>({
+    mutationFn: async ({ email, current, next }) => {
+      try {
+        const check = await supabase.auth.signInWithPassword({ email, password: current });
+        if (check.error) throw check.error;
+      } catch (error) {
+        throw toAuthFailure(error);
+      }
+      try {
+        const { error } = await supabase.auth.updateUser({ password: next });
+        if (error) throw error;
+      } catch (error) {
+        throw toPasswordUpdateFailure(error);
+      }
+      return null;
+    },
+  });
+}

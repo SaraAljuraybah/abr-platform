@@ -5,6 +5,15 @@ Entries are grouped per checkpoint (Plan v2.0 §17).
 
 ## [Unreleased] — Build-out, 27 Nov 2026
 
+### Profile page for every role (SCRUM-15, SCRUM-13)
+
+- `/app/profile` is no longer a placeholder for students: they edit everything from onboarding in
+  one page (about, studies, skills, links), plus LinkedIn and whether to share it and the phone
+  with connections. Saves through the same grants and `update_my_contact()`; onboarding progress
+  is never touched. Leaving with unsaved changes asks first.
+- "Change password" for every role: the current password is checked first, then the new one must
+  meet the Supabase Auth rules.
+
 ### Polish
 
 - Project editor: the save button reads "Save draft" (or "Save changes" when changes were
