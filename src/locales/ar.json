@@ -1533,6 +1533,34 @@
         "request_declined": "رفض {{name}} طلبك بشأن «{{project}}».",
         "request_cancelled": "أُغلق طلبك بشأن «{{project}}» لأن المشروع لم يعد متاحًا."
       }
+    },
+    "activity": {
+      "title": "النشاط",
+      "received_zero": "لا توجد طلبات بانتظارك",
+      "received_one": "طلب واحد بانتظار ردك",
+      "received_two": "طلبان بانتظار ردك",
+      "received_few": "{{count}} طلبات بانتظار ردك",
+      "received_many": "{{count}} طلبًا بانتظار ردك",
+      "received_other": "{{count}} طلب بانتظار ردك",
+      "sent_zero": "لا توجد طلبات بانتظار الرد",
+      "sent_one": "طلب واحد بانتظار الرد",
+      "sent_two": "طلبان بانتظار الرد",
+      "sent_few": "{{count}} طلبات بانتظار الرد",
+      "sent_many": "{{count}} طلبًا بانتظار الرد",
+      "sent_other": "{{count}} طلب بانتظار الرد",
+      "connections_zero": "لا يوجد تواصل بعد",
+      "connections_one": "جهة تواصل واحدة",
+      "connections_two": "جهتا تواصل",
+      "connections_few": "{{count}} جهات تواصل",
+      "connections_many": "{{count}} جهة تواصل",
+      "connections_other": "{{count}} جهة تواصل",
+      "unread_zero": "لا توجد إشعارات جديدة",
+      "unread_one": "إشعار جديد واحد",
+      "unread_two": "إشعاران جديدان",
+      "unread_few": "{{count}} إشعارات جديدة",
+      "unread_many": "{{count}} إشعارًا جديدًا",
+      "unread_other": "{{count}} إشعار جديد",
+      "answerHint": "تُغلق الطلبات تلقائيًا بعد 30 يومًا دون رد."
     }
   },
   "profile": {

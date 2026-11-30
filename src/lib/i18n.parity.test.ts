@@ -20,13 +20,31 @@ function flatten(tree: Tree, prefix = ''): Map<string, unknown> {
 const enKeys = flatten(en);
 const arKeys = flatten(ar);
 
+/**
+ * i18next plural forms (key_one, key_few…) are one key: Arabic needs zero/one/two/few/many/other,
+ * English only some of them, so parity compares the base key. Both must still have _other.
+ */
+const PLURAL = /_(zero|one|two|few|many|other)$/;
+const base = (keys: Map<string, unknown>) =>
+  new Set([...keys.keys()].map((k) => k.replace(PLURAL, '')));
+const enBase = base(enKeys);
+const arBase = base(arKeys);
+
 describe('locale parity', () => {
   it('has no key in English that is missing in Arabic', () => {
-    expect([...enKeys.keys()].filter((k) => !arKeys.has(k))).toEqual([]);
+    expect([...enBase].filter((k) => !arBase.has(k))).toEqual([]);
   });
 
   it('has no key in Arabic that is missing in English', () => {
-    expect([...arKeys.keys()].filter((k) => !enKeys.has(k))).toEqual([]);
+    expect([...arBase].filter((k) => !enBase.has(k))).toEqual([]);
+  });
+
+  it.each([
+    ['en', enKeys],
+    ['ar', arKeys],
+  ] as const)('gives every plural key an _other form in %s', (_lang, keys) => {
+    const plural = [...keys.keys()].filter((k) => PLURAL.test(k)).map((k) => k.replace(PLURAL, ''));
+    expect(plural.filter((k) => !keys.has(`${k}_other`))).toEqual([]);
   });
 
   it.each([

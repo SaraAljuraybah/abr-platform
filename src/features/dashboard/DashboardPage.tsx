@@ -5,6 +5,7 @@ import { Callout } from '@/components/ui/callout';
 import { Skeleton } from '@/components/ui/skeleton';
 import { StatusChip } from '@/components/ui/status-chip';
 import { useAuth } from '@/features/auth/auth-context';
+import { ActivityCard } from '@/features/connections/components/ActivityCard';
 import { useOwnProjects } from '@/features/projects/api';
 import { useDirection } from '@/hooks/useDirection';
 import { firstName, useStudentDashboard } from './api';
@@ -99,7 +100,12 @@ function StudentDashboardView({ userId }: { userId: string }) {
             </>
           )}
         </div>
-        <ProfileCard profile={query.data} />
+        <div className="flex flex-col gap-6">
+          {query.data.verificationStatus === 'verified' && (
+            <ActivityCard userId={userId} side="received" />
+          )}
+          <ProfileCard profile={query.data} />
+        </div>
       </div>
     </div>
   );

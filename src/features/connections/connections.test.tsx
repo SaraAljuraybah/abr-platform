@@ -1,5 +1,7 @@
 import type { Session } from '@supabase/supabase-js';
-import { screen, waitFor, within } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { render, screen, waitFor, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AuthState } from '@/features/auth/auth-context';
@@ -9,6 +11,7 @@ import en from '@/locales/en.json';
 import { axeViolations } from '@/test/axe';
 import { renderRoute } from '@/test/render-route';
 import { effectiveStatus, toRequestFailure } from './api';
+import { ActivityCard } from './components/ActivityCard';
 
 const copy = { en, ar } as const;
 const AXE_TIMEOUT = 60_000;
@@ -54,6 +57,7 @@ vi.mock('@/lib/supabase', () => {
         filters.push([column, value]);
         return builder;
       },
+      gt: () => builder,
       order: () => builder,
       range: () => run(),
       maybeSingle: async () => {
@@ -546,5 +550,52 @@ describe.each(['en', 'ar'] as const)('requests to connect (%s)', (language) => {
       },
       AXE_TIMEOUT,
     );
+  });
+});
+
+describe('dashboard activity card', () => {
+  const mount = (side: 'received' | 'sent') =>
+    render(
+      <QueryClientProvider
+        client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+      >
+        <MemoryRouter>
+          <ActivityCard userId={ME} side={side} />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+
+  it.each(['en', 'ar'] as const)(
+    'counts waiting requests, connections and unread notifications with plural forms (%s)',
+    async (language) => {
+      await changeLanguage(language);
+      const a = copy[language].connections.activity;
+      db.tables.requests = [request({ recipient_id: ME }), request({ id: 'r2', recipient_id: ME })];
+      db.tables.connections = [{ id: 'c1', status: 'active' }];
+      mount('received');
+      const card = await screen.findByRole('region', { name: a.title });
+      // Arabic has a dual form ("two"); English uses _other.
+      const forms: Record<string, string> = a;
+      const received =
+        language === 'ar' ? (forms.received_two ?? '') : a.received_other.replace('{{count}}', '2');
+      expect(within(card).getByRole('link', { name: new RegExp(received) })).toHaveAttribute(
+        'href',
+        '/app/requests',
+      );
+      expect(
+        within(card).getByText(a.connections_one.replace('{{count}}', '1')),
+      ).toBeInTheDocument();
+      expect(within(card).getByText(a.unread_zero)).toBeInTheDocument();
+    },
+  );
+
+  it('an organization sees what it sent', async () => {
+    db.tables.requests = [];
+    db.tables.connections = [];
+    mount('sent');
+    const a = en.connections.activity;
+    const card = await screen.findByRole('region', { name: a.title });
+    expect(within(card).getByText(a.sent_zero)).toBeInTheDocument();
+    expect(within(card).getByText(a.connections_zero)).toBeInTheDocument();
   });
 });

@@ -1533,6 +1533,22 @@
         "request_declined": "{{name}} declined your request about “{{project}}”.",
         "request_cancelled": "Your request about “{{project}}” was closed because the project is no longer available."
       }
+    },
+    "activity": {
+      "title": "Activity",
+      "received_zero": "No requests waiting",
+      "received_one": "1 request waiting for your answer",
+      "received_other": "{{count}} requests waiting for your answer",
+      "sent_zero": "No requests waiting",
+      "sent_one": "1 request waiting for an answer",
+      "sent_other": "{{count}} requests waiting for an answer",
+      "connections_zero": "No connections yet",
+      "connections_one": "1 connection",
+      "connections_other": "{{count}} connections",
+      "unread_zero": "No new notifications",
+      "unread_one": "1 new notification",
+      "unread_other": "{{count}} new notifications",
+      "answerHint": "Requests close automatically after 30 days without an answer."
     }
   },
   "profile": {

@@ -7,6 +7,7 @@ import { Callout } from '@/components/ui/callout';
 import { StatusChip } from '@/components/ui/status-chip';
 import { toastStore } from '@/components/ui/toast-store';
 import { useAuth } from '@/features/auth/auth-context';
+import { ActivityCard } from '@/features/connections/components/ActivityCard';
 import { ownProfileKey, useOwnProfile } from '@/features/auth/profile-api';
 import { supabase } from '@/lib/supabase';
 import { firstName } from './api';
@@ -50,7 +51,7 @@ function useResubmit(userId: string) {
  */
 export function PartnerDashboard({ userId }: { userId: string }) {
   const { t } = useTranslation();
-  const { verificationStatus } = useAuth();
+  const { verificationStatus, role } = useAuth();
   const fullName = useOwnProfile(userId).data?.fullName ?? null;
   const rejected = verificationStatus === 'rejected';
   const review = useLatestReview(userId, rejected);
@@ -120,6 +121,10 @@ export function PartnerDashboard({ userId }: { userId: string }) {
           </div>
         </div>
       </Card>
+
+      {role === 'organization' && status === 'verified' && (
+        <ActivityCard userId={userId} side="sent" className="mt-6 max-w-2xl" />
+      )}
     </div>
   );
 }

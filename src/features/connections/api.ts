@@ -432,3 +432,35 @@ export function useMarkNotificationsRead() {
     onSettled: () => queryClient.invalidateQueries({ queryKey: connectionKeys.all }),
   });
 }
+
+// Dashboard summary ----------------------------------------------------------------------------------
+
+export interface ActivitySummary {
+  /** Waiting requests: received (students) or sent (organizations), not yet expired. */
+  waiting: number;
+  connections: number;
+}
+
+export function useActivitySummary(userId: string | undefined, side: 'received' | 'sent') {
+  return useQuery({
+    queryKey: [...connectionKeys.all, 'summary', side, userId ?? ''] as const,
+    enabled: Boolean(userId),
+    queryFn: async (): Promise<ActivitySummary> => {
+      const [waiting, connections] = await Promise.all([
+        supabase
+          .from('requests')
+          .select('id', { count: 'exact', head: true })
+          .eq(side === 'received' ? 'recipient_id' : 'sender_id', userId ?? '')
+          .eq('status', 'pending')
+          .gt('expires_at', new Date().toISOString()),
+        supabase
+          .from('connections')
+          .select('id', { count: 'exact', head: true })
+          .eq('status', 'active'),
+      ]);
+      if (waiting.error) throw waiting.error;
+      if (connections.error) throw connections.error;
+      return { waiting: waiting.count ?? 0, connections: connections.count ?? 0 };
+    },
+  });
+}
